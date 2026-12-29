@@ -3,6 +3,7 @@
 //! Every change is broadcast to all WebSocket clients as `{ event, data }`.
 
 use crate::platform::Platform;
+use crate::updates::UpdateInfo;
 use serde::Serialize;
 use serde_json::{json, Map, Value};
 use std::collections::VecDeque;
@@ -12,6 +13,18 @@ use tokio::sync::broadcast;
 const MAX_HISTORY: usize = 1000;
 const MAX_ACTIVITY_HISTORY: usize = 100;
 
+/// A viewer role/status badge shown next to the platform icon (mod, sub, VIP, ...).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Badge {
+    /// Normalized kind (e.g. "broadcaster", "moderator", "vip", "subscriber", "member", ...).
+    pub kind: String,
+    /// Tooltip text shown on hover (e.g. "Moderator", "Subscriber (6 months)").
+    pub title: String,
+    /// Optional badge image URL (e.g. YouTube member or Kick custom sub badge).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+}
+
 /// `author` is HTML-escaped, `message` is safe HTML (may contain emote `<img>`s),
 /// `color` is the chatter's name color.
 #[derive(Clone, Debug, Serialize)]
@@ -20,6 +33,8 @@ pub struct ChatMessage {
     pub author: String,
     pub message: String,
     pub color: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub badges: Vec<Badge>,
 }
 
 /// `kind` picks the SVG icon on the client: sub, resub, gift, bits, raid, host,
@@ -57,6 +72,7 @@ struct Inner {
     activities: VecDeque<Activity>,
     streams: [String; 4],
     status: [ServiceStatus; 4],
+    update: Option<UpdateInfo>,
 }
 
 pub struct Hub {
@@ -85,6 +101,7 @@ impl Hub {
                 activities: VecDeque::new(),
                 streams: Default::default(),
                 status,
+                update: None,
             }),
             tx,
         })
@@ -192,5 +209,22 @@ impl Hub {
             .into_iter()
             .map(|p| (p.active_key().to_string(), Value::String(inner.streams[p.index()].clone())))
             .collect()
+    }
+
+    // ---- app updates ----
+
+    pub fn update(&self) -> Option<UpdateInfo> {
+        self.inner.lock().unwrap().update.clone()
+    }
+
+    pub fn set_update(&self, info: UpdateInfo) {
+        {
+            let mut inner = self.inner.lock().unwrap();
+            if inner.update.as_ref() == Some(&info) {
+                return;
+            }
+            inner.update = Some(info.clone());
+        }
+        self.emit("updateAvailable", info);
     }
 }

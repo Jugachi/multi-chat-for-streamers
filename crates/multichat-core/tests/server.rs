@@ -77,11 +77,17 @@ async fn serves_pages_and_streams_events() {
     assert!(["Twitch", "YouTube", "Kick", "TikTok"].contains(&chat["platform"].as_str().unwrap()));
 
     // updateConfig only accepts UI keys and keeps unknown config keys
-    ws.send(Message::text(json!({ "event": "updateConfig", "data": { "theme": "neon-tag", "port": 1 } }).to_string())).await.unwrap();
+    assert!(!server.minimize_to_tray());
+    ws.send(Message::text(json!({ "event": "updateConfig", "data": { "theme": "neon-tag", "badges": false, "minimizeToTray": true, "port": 1 } }).to_string())).await.unwrap();
     let config = next_event(&mut ws, "loadConfig").await;
     assert_eq!(config["theme"], "neon-tag");
+    assert_eq!(config["badges"], false);
+    assert_eq!(config["minimizeToTray"], true);
+    assert!(server.minimize_to_tray());
     let saved: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("config.json")).unwrap()).unwrap();
     assert_eq!(saved["theme"], "neon-tag");
+    assert_eq!(saved["badges"], false);
+    assert_eq!(saved["minimizeToTray"], true);
     assert!(saved.get("port").is_none());
     assert_eq!(saved["custom"], 1);
 

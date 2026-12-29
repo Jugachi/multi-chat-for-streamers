@@ -372,6 +372,135 @@ body.activity-left #activity-feed {
     margin: 0 2px;
 }
 
+/* Viewer Badges (mod, sub, VIP, ...) */
+.badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-right: 5px;
+    vertical-align: -2px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.badge svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+}
+
+.badge.badge-img {
+    background: transparent;
+}
+
+.badge img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    display: block;
+    border-radius: 2px;
+}
+
+body.hide-badges .badges {
+    display: none;
+}
+
+/* Settings that only apply to the desktop app (not OBS browser sources) */
+.desktop-only {
+    display: none;
+}
+
+body.desktop-app .desktop-only {
+    display: flex;
+}
+
+/* Update notification banner (hidden in OBS widget mode unless desktop app) */
+#update-banner {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(24, 24, 27, 0.96);
+    border: 1px solid #9146FF;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    color: #efeff1;
+    font-family: sans-serif;
+    font-size: 13px;
+}
+
+#update-banner[hidden] {
+    display: none;
+}
+
+#update-banner a {
+    background: #9146FF;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+#update-banner a:hover {
+    background: #a970ff;
+}
+
+#update-banner-close {
+    background: none;
+    border: none;
+    color: #adadb8;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+#update-banner-close:hover {
+    color: #ffffff;
+}
+
+#settings-update {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    background: rgba(145, 70, 255, 0.15);
+    border: 1px solid #9146FF;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #efeff1;
+}
+
+#settings-update[hidden] {
+    display: none;
+}
+
+#settings-update a {
+    color: #bf94ff;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+#settings-update a:hover {
+    text-decoration: underline;
+}
+
 /* Mention Highlighting */
 .mention-highlight {
     background: rgba(255, 215, 0, 0.15) !important;

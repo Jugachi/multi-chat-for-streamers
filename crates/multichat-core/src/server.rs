@@ -10,8 +10,9 @@ use crate::assets;
 use crate::config::{ConfigStore, Options, Paths, DEFAULT_PORT, UI_KEYS};
 use crate::hub::{encode, Hub};
 use crate::platform::Platform;
-use crate::services::Services;
+use crate::services::{self, Services};
 use crate::themes::{Themes, MAX_THEME_BYTES};
+use crate::updates;
 use crate::virtual_mode;
 use anyhow::Context;
 use axum::extract::ws::{Message as WsMessage, WebSocket, WebSocketUpgrade};
@@ -43,7 +44,15 @@ pub struct RunningServer {
     /// `http://localhost:<port>`
     pub url: String,
     pub data_dir: std::path::PathBuf,
+    config: Arc<ConfigStore>,
     _watcher: Option<notify::RecommendedWatcher>,
+}
+
+impl RunningServer {
+    /// Whether the desktop app should hide to the system tray instead of closing/minimizing.
+    pub fn minimize_to_tray(&self) -> bool {
+        self.config.load().get("minimizeToTray").and_then(Value::as_bool).unwrap_or(false)
+    }
 }
 
 /// Binds the port, starts platform connections (or virtual mode) and serves.
@@ -68,6 +77,7 @@ pub async fn start(opts: Options) -> anyhow::Result<RunningServer> {
     if opts.virtual_mode {
         virtual_mode::start(hub.clone(), services.emotes(), &streams);
     } else {
+        updates::spawn(hub.clone(), services::http_client());
         for p in Platform::ALL {
             if !streams[p.index()].is_empty() {
                 services.connect(p, &streams[p.index()]);
@@ -75,7 +85,7 @@ pub async fn start(opts: Options) -> anyhow::Result<RunningServer> {
         }
     }
 
-    let app = Arc::new(App { hub, services, themes, config, paths: paths.clone(), virtual_mode: opts.virtual_mode });
+    let app = Arc::new(App { hub, services, themes, config: config.clone(), paths: paths.clone(), virtual_mode: opts.virtual_mode });
     let router = Router::new()
         .route("/ws", get(ws_handler))
         .route("/api/themes", get(list_themes).post(save_theme))
@@ -98,7 +108,7 @@ pub async fn start(opts: Options) -> anyhow::Result<RunningServer> {
     } else if !app.hub.has_any_stream() {
         println!("First-time setup: open {url} and enter your channels in the welcome popup.");
     }
-    Ok(RunningServer { port, url, data_dir: paths.data_dir, _watcher: watcher })
+    Ok(RunningServer { port, url, data_dir: paths.data_dir, config, _watcher: watcher })
 }
 
 // ---------- WebSocket ----------
@@ -140,6 +150,7 @@ async fn client_session(socket: WebSocket, app: Arc<App>) {
 
 fn config_payload(app: &App, cfg: Map<String, Value>, needs_setup: bool, with_streams: bool) -> Value {
     let mut payload = cfg;
+    payload.insert("version".into(), updates::CURRENT_VERSION.into());
     payload.insert("streamerName".into(), app.hub.stream(Platform::Twitch).into());
     payload.insert("needsSetup".into(), needs_setup.into());
     if with_streams {
@@ -163,6 +174,9 @@ fn initial_messages(app: &App) -> Vec<Arc<str>> {
         for p in app.hub.connected_platforms() {
             out.push(encode("systemMessage", app.hub.connected_message(p)));
         }
+    }
+    if let Some(update) = app.hub.update() {
+        out.push(encode("updateAvailable", update));
     }
     out
 }

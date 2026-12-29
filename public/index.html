@@ -10,6 +10,11 @@
 
 <body class="mode-widget">
     <div id="toast-container"></div>
+    <div id="update-banner" hidden>
+        <span id="update-banner-text"></span>
+        <a id="update-banner-link" href="#" target="_blank" rel="noopener">Download</a>
+        <button id="update-banner-close" type="button" aria-label="Dismiss update notification">&times;</button>
+    </div>
 
     <div id="setup-modal">
         <div class="setup-box">
@@ -86,11 +91,25 @@
                         <option value="dark">Dark Mode (For Testing/Monitors)</option>
                     </select>
                 </div>
+                <div class="setting-row desktop-only">
+                    <label>Minimize to Tray</label>
+                    <select id="tray-select">
+                        <option value="false">Disabled</option>
+                        <option value="true">Enabled</option>
+                    </select>
+                </div>
             </div>
         </details>
         <details class="settings-section" data-section="chat">
             <summary>Chat &amp; Activity</summary>
             <div class="settings-section-body">
+                <div class="setting-row">
+                    <label>Show Badges</label>
+                    <select id="badges-select">
+                        <option value="true">Enabled</option>
+                        <option value="false">Disabled</option>
+                    </select>
+                </div>
                 <div class="setting-row">
                     <label>Highlight Mentions</label>
                     <select id="mention-select">
@@ -107,7 +126,11 @@
                 </div>
             </div>
         </details>
-        <div class="hint">Press 'T' to close</div>
+        <div id="settings-update" hidden>
+            <span id="settings-update-text"></span>
+            <a id="settings-update-link" href="#" target="_blank" rel="noopener">View release &rarr;</a>
+        </div>
+        <div class="hint">Press 'T' to close <span id="app-version"></span></div>
     </div>
 
     <button id="scroll-btn">⬇ New Messages Below</button>

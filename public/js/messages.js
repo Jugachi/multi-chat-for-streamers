@@ -1,17 +1,37 @@
 // Message rendering shared by the chat (main.js) and the theme editor preview
 // (editor.js), so themes look identical in both.
-import { icons, brandColors } from './icons.js';
+import { icons, brandColors, badgeIcons } from './icons.js';
 import { getReadableUsernameColor } from './colors.js';
 
 // Platforms where chatters pick their own name color.
 const userColorPlatforms = new Set(['Twitch', 'Kick']);
 
-// data: { platform, author (HTML-escaped), message (HTML), color }
+function escapeAttr(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderBadges(badges) {
+    if (!Array.isArray(badges) || badges.length === 0) return '';
+    const items = badges.map((b) => {
+        const title = escapeAttr(b.title || b.kind || '');
+        const kind = escapeAttr(b.kind || '');
+        if (b.image && /^https?:\/\//i.test(b.image)) {
+            return `<span class="badge badge-img" data-badge="${kind}" title="${title}"><img src="${escapeAttr(b.image)}" alt="${title}"></span>`;
+        }
+        const entry = badgeIcons[b.kind];
+        if (!entry) return '';
+        const [bg, svg] = entry;
+        return `<span class="badge" data-badge="${kind}" title="${title}" style="background:${bg}">${svg}</span>`;
+    }).filter(Boolean).join('');
+    return items ? `<span class="badges">${items}</span>` : '';
+}
+
+// data: { platform, author (HTML-escaped), message (HTML), color, badges? }
 // Hooks available to themes:
 //   .message[data-platform="Twitch"]   per-platform styling
 //   var(--platform-color)              brand color of the platform
 //   var(--user-color)                  chatter's readable name color (set by applyMessageColors)
-//   .author > .author-name / .author-sep, .platform-icon, .text
+//   .author > .badges / .author-name / .author-sep, .platform-icon, .text
 export function createMessageElement(data, { mention = false, doc = document } = {}) {
     const msgDiv = doc.createElement('div');
     msgDiv.className = 'message';
@@ -19,7 +39,7 @@ export function createMessageElement(data, { mention = false, doc = document } =
 
     msgDiv.innerHTML = `
         <div class="platform-icon">${icons[data.platform] || ''}</div>
-        <span class="author"><span class="author-name">${data.author}</span><span class="author-sep">:</span></span>
+        <span class="author">${renderBadges(data.badges)}<span class="author-name">${data.author}</span><span class="author-sep">:</span></span>
         <span class="text">${data.message}</span>
     `;
     msgDiv.dataset.platform = data.platform;
