@@ -477,6 +477,7 @@ pub fn handle(emotes: &Emotes, m: &BaseMessage) -> Option<Event> {
                 author: escape(&display_name(&c.user)),
                 message: emotes.parse(&c.content),
                 color: P.brand_color().into(),
+                badges: Vec::new(),
             }))
         }
         "WebcastGiftMessage" => {

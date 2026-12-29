@@ -24,3 +24,23 @@ export const uiIcons = {
 uiIcons.host = uiIcons.raid;
 uiIcons.superchat = uiIcons.bits; // YouTube Super Chat / Super Sticker
 uiIcons.member = uiIcons.sub;    // YouTube new member
+
+// Built-in viewer badges (used when a platform doesn't provide a custom badge image).
+// Each entry is [backgroundColor, svgPath(s)] rendered in a 16x16 white-on-color square.
+const badgeSvg = (inner) => `<svg viewBox="0 0 16 16" fill="currentColor">${inner}</svg>`;
+export const badgeIcons = {
+    broadcaster: ['#e91916', badgeSvg('<path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h6A1.5 1.5 0 0 1 11 4.5v1.6l2.4-1.6A.7.7 0 0 1 14.5 5v6a.7.7 0 0 1-1.1.5L11 9.9v1.6A1.5 1.5 0 0 1 9.5 13h-6A1.5 1.5 0 0 1 2 11.5z"/>')],
+    moderator:   ['#00ad03', badgeSvg('<path d="M13.3 2.7 9.8 6.2 8.2 4.6 6.8 6l1.1 1.1-4.6 4.6 1 1 4.6-4.6L10 9.2l1.4-1.4-1.6-1.6 3.5-3.5z"/>')],
+    vip:         ['#e005b9', badgeSvg('<path d="M4.5 2.5h7L14 6.5 8 13.5 2 6.5z"/>')],
+    subscriber:  ['#8205b4', badgeSvg('<path d="M8 1.8 9.9 5.6l4.2.6-3 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3-3 4.2-.6z"/>')],
+    member:      ['#107516', badgeSvg('<path d="M8 1.8 9.9 5.6l4.2.6-3 3 .7 4.2L8 11.4l-3.8 2 .7-4.2-3-3 4.2-.6z"/>')],
+    founder:     ['#9146ff', badgeSvg('<path d="M3 2.5h10v11l-5-3-5 3z"/>')],
+    og:          ['#00b894', badgeSvg('<path d="M2.5 11.5 4 5l4 3 4-3 1.5 6.5z"/>')],
+    gifter:      ['#1f69ff', badgeSvg('<path d="M2.5 6.5h11v7h-11zm4.5 0v7m-4.5-3h11M5.5 6.5C4 6.5 3.5 4 5.2 3.5 6.5 3.1 7.6 5 8 6.5c.4-1.5 1.5-3.4 2.8-3 1.7.5 1.2 3-.3 3z"/>')],
+    bits:        ['#9146ff', badgeSvg('<path d="M8 1.5 13 8l-5 6.5L3 8z"/>')],
+    verified:    ['#9146ff', badgeSvg('<path d="M6.6 11.8 3.2 8.4l1.2-1.2 2.2 2.2 5-5 1.2 1.2z"/>')],
+    staff:       ['#200f33', badgeSvg('<path d="M11.6 2.5a3.2 3.2 0 0 0-3.8 4.2L3 11.5l1.5 1.5 4.8-4.8a3.2 3.2 0 0 0 4.2-3.8l-1.9 1.9-1.9-1.9z"/>')],
+    artist:      ['#1e69ff', badgeSvg('<path d="M11.8 2.4a1.6 1.6 0 0 1 2.2 2.2L7.5 11l-3 1 1-3z"/>')],
+    turbo:       ['#6441a5', badgeSvg('<path d="M9.2 1.5 3.5 9h4.2L6.8 14.5 12.5 7H8.3z"/>')],
+    prime:       ['#00a0d6', badgeSvg('<path d="M2.5 11.5 4 4.5l4 3.2 4-3.2 1.5 7z"/>')]
+};

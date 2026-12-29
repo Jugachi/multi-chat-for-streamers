@@ -3,7 +3,7 @@
 use super::{backoff, Ctx};
 use crate::emotes::Emotes;
 use crate::html::escape;
-use crate::hub::{Activity, ChatMessage, ConnState};
+use crate::hub::{Activity, Badge, ChatMessage, ConnState};
 use crate::platform::Platform;
 use futures_util::{SinkExt, StreamExt};
 use std::collections::HashMap;
@@ -116,10 +116,53 @@ fn handle_privmsg(ctx: &Ctx, msg: &IrcMessage) {
         author: escape(&name),
         message: format_message(text, msg.tags.get("emotes").map(String::as_str), &ctx.emotes),
         color: msg.tags.get("color").filter(|c| !c.is_empty()).cloned().unwrap_or_else(|| P.brand_color().into()),
+        badges: parse_badges(
+            msg.tags.get("badges").map(String::as_str).unwrap_or(""),
+            msg.tags.get("badge-info").map(String::as_str).unwrap_or(""),
+        ),
     });
     if let Some(bits) = msg.tags.get("bits") {
         activity(ctx, "bits", format!("{name} cheered {bits} bits!"));
     }
+}
+
+/// Parses Twitch IRC `badges` and `badge-info` tags into normalized badges.
+pub fn parse_badges(badges_tag: &str, badge_info_tag: &str) -> Vec<Badge> {
+    let mut info: HashMap<&str, &str> = HashMap::new();
+    for entry in badge_info_tag.split(',').filter(|e| !e.is_empty()) {
+        if let Some((k, v)) = entry.split_once('/') {
+            info.insert(k, v);
+        }
+    }
+    let mut out = Vec::new();
+    for entry in badges_tag.split(',').filter(|e| !e.is_empty()) {
+        let Some((name, version)) = entry.split_once('/') else { continue };
+        let (kind, title) = match name {
+            "broadcaster" => ("broadcaster", "Broadcaster".to_string()),
+            "moderator" | "lead_moderator" => ("moderator", "Moderator".to_string()),
+            "vip" => ("vip", "VIP".to_string()),
+            "founder" => ("founder", "Founder".to_string()),
+            "subscriber" => {
+                let months = info.get("subscriber").copied().unwrap_or(version);
+                let title = match months.parse::<u32>() {
+                    Ok(m) if m > 1 => format!("Subscriber ({m} months)"),
+                    Ok(1) => "Subscriber (1 month)".to_string(),
+                    _ => "Subscriber".to_string(),
+                };
+                ("subscriber", title)
+            }
+            "sub-gifter" => ("gifter", format!("Sub Gifter ({version})")),
+            "bits" => ("bits", format!("Cheer {version}")),
+            "partner" => ("verified", "Verified Partner".to_string()),
+            "staff" | "admin" | "global_mod" => ("staff", "Twitch Staff".to_string()),
+            "artist-badge" => ("artist", "Artist".to_string()),
+            "turbo" => ("turbo", "Turbo".to_string()),
+            "premium" => ("prime", "Prime Gaming".to_string()),
+            _ => continue,
+        };
+        out.push(Badge { kind: kind.into(), title, image: None });
+    }
+    out
 }
 
 fn handle_usernotice(ctx: &Ctx, msg: &IrcMessage) {
@@ -289,5 +332,15 @@ mod tests {
     fn normalizes_channel_input() {
         assert_eq!(normalize(" https://www.twitch.tv/Jugachi?x=1 "), "Jugachi");
         assert_eq!(normalize("#jugachi"), "jugachi");
+    }
+
+    #[test]
+    fn parses_twitch_badges() {
+        let badges = parse_badges("moderator/1,subscriber/12,vip/1,unknown/1", "subscriber/14");
+        assert_eq!(badges.len(), 3);
+        assert_eq!(badges[0].kind, "moderator");
+        assert_eq!(badges[1].kind, "subscriber");
+        assert_eq!(badges[1].title, "Subscriber (14 months)");
+        assert_eq!(badges[2].kind, "vip");
     }
 }

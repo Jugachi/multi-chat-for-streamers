@@ -13,7 +13,7 @@ use std::sync::Mutex;
 pub const DEFAULT_PORT: u16 = 41414;
 
 /// Settings the client may change through `updateConfig`.
-pub const UI_KEYS: [&str; 5] = ["theme", "background", "mode", "mentions", "activityPos"];
+pub const UI_KEYS: [&str; 7] = ["theme", "background", "mode", "mentions", "activityPos", "badges", "minimizeToTray"];
 
 #[derive(Clone, Debug, Default)]
 pub struct Options {
@@ -99,6 +99,8 @@ fn default_config() -> Map<String, Value> {
     m.insert("background".into(), "transparent".into());
     m.insert("mode".into(), "widget".into());
     m.insert("mentions".into(), true.into());
+    m.insert("badges".into(), true.into());
+    m.insert("minimizeToTray".into(), false.into());
     m
 }
 

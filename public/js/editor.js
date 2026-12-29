@@ -220,16 +220,16 @@ deleteBtn.addEventListener('click', async () => {
 // An iframe keeps the theme's CSS (which styles `body`, `.message`, ...) away
 // from the editor's own UI. Messages are rendered with the real chat code.
 const SAMPLES = [
-    { platform: 'Twitch', author: 'PixelPanda', message: 'LETS GOOO 🔥 that was clean', color: '#FF4500' },
-    { platform: 'YouTube', author: 'Moonlit Mage', message: 'hello from Germany!', color: '#FF0000' },
-    { platform: 'Kick', author: 'ChatGoblin', message: 'clip that, clip THAT', color: '#00FF7F' },
+    { platform: 'Twitch', author: 'PixelPanda', message: 'LETS GOOO 🔥 that was clean', color: '#FF4500', badges: [{ kind: 'moderator', title: 'Moderator' }, { kind: 'subscriber', title: 'Subscriber (12 months)' }] },
+    { platform: 'YouTube', author: 'Moonlit Mage', message: 'hello from Germany!', color: '#FF0000', badges: [{ kind: 'member', title: 'Member (6 months)' }] },
+    { platform: 'Kick', author: 'ChatGoblin', message: 'clip that, clip THAT', color: '#00FF7F', badges: [{ kind: 'vip', title: 'VIP' }, { kind: 'og', title: 'OG' }] },
     { platform: 'TikTok', author: 'quesoqueen', message: 'first time catching this live 🙌', color: '#FF0050' },
     { platform: 'Twitch', author: 'lurker_larry', message: 'how long has the stream been going? I just got here and this is already peak content', color: '#1E90FF' },
-    { platform: 'Twitch', author: 'NoScopeNancy', message: '@you GG, that boss fight was insane!', color: '#FF69B4', mention: true },
-    { platform: 'YouTube', author: 'Toasted Toast', message: 'the music slaps', color: '#FF0000' },
-    { platform: 'Kick', author: 'zerolatencyzane', message: 'W stream', color: '#FFD700' },
+    { platform: 'Twitch', author: 'NoScopeNancy', message: '@you GG, that boss fight was insane!', color: '#FF69B4', mention: true, badges: [{ kind: 'founder', title: 'Founder' }] },
+    { platform: 'YouTube', author: 'Toasted Toast', message: 'the music slaps', color: '#FF0000', badges: [{ kind: 'moderator', title: 'Moderator' }] },
+    { platform: 'Kick', author: 'zerolatencyzane', message: 'W stream', color: '#FFD700', badges: [{ kind: 'subscriber', title: 'Subscriber (3 months)' }] },
     { platform: 'TikTok', author: 'sleepy.otter', message: 'sending good vibes ✨', color: '#FF0050' },
-    { platform: 'Twitch', author: 'GigaChad_Gaming', message: 'chat is this real', color: '#7B68EE' }
+    { platform: 'Twitch', author: 'GigaChad_Gaming', message: 'chat is this real', color: '#7B68EE', badges: [{ kind: 'broadcaster', title: 'Broadcaster' }] }
 ];
 
 const BACKGROUNDS = {

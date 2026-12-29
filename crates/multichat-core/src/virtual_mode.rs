@@ -3,7 +3,7 @@
 
 use crate::emotes::Emotes;
 use crate::html::escape;
-use crate::hub::{Activity, ChatMessage, ConnState, Hub};
+use crate::hub::{Activity, Badge, ChatMessage, ConnState, Hub};
 use crate::platform::Platform;
 use std::sync::Arc;
 use std::time::Duration;
@@ -83,6 +83,35 @@ fn random_activity() -> Activity {
     Activity { platform: platform.name(), kind, text }
 }
 
+fn random_badges(platform: Platform) -> Vec<Badge> {
+    if fastrand::u8(0..100) >= 45 {
+        return Vec::new();
+    }
+    let b = |kind: &str, title: &str| Badge { kind: kind.into(), title: title.into(), image: None };
+    match platform {
+        Platform::Twitch => match fastrand::u8(0..6) {
+            0 => vec![b("moderator", "Moderator"), b("subscriber", "Subscriber (12 months)")],
+            1 => vec![b("vip", "VIP"), b("subscriber", "Subscriber (6 months)")],
+            2 => vec![b("founder", "Founder")],
+            3 => vec![b("subscriber", "Subscriber (3 months)"), b("gifter", "Sub Gifter (5)")],
+            4 => vec![b("broadcaster", "Broadcaster")],
+            _ => vec![b("subscriber", "Subscriber (1 month)"), b("prime", "Prime Gaming")],
+        },
+        Platform::YouTube => match fastrand::u8(0..3) {
+            0 => vec![b("moderator", "Moderator")],
+            1 => vec![b("member", "Member (6 months)")],
+            _ => vec![b("verified", "Verified")],
+        },
+        Platform::Kick => match fastrand::u8(0..4) {
+            0 => vec![b("moderator", "Moderator"), b("subscriber", "Subscriber (3 months)")],
+            1 => vec![b("og", "OG"), b("vip", "VIP")],
+            2 => vec![b("founder", "Founder")],
+            _ => vec![b("subscriber", "Subscriber (2 months)")],
+        },
+        Platform::TikTok => Vec::new(),
+    }
+}
+
 /// Starts the fake chat and activity generators (runs until the process exits).
 pub fn start(hub: Arc<Hub>, emotes: Arc<Emotes>, streams: &[String; 4]) {
     println!("[virtual] Simulating Twitch/YouTube/Kick/TikTok connections and chat (no real connections)...");
@@ -101,6 +130,7 @@ pub fn start(hub: Arc<Hub>, emotes: Arc<Emotes>, streams: &[String; 4]) {
                 author: escape(pick(USERNAMES)),
                 message: emotes.parse(pick(MESSAGES)),
                 color: color.into(),
+                badges: random_badges(platform),
             });
             tokio::time::sleep(Duration::from_millis(400 + fastrand::u64(0..1600))).await;
         }

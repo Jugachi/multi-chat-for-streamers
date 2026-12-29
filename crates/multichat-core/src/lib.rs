@@ -18,6 +18,7 @@ pub mod platform;
 pub mod server;
 pub mod services;
 pub mod themes;
+pub mod updates;
 pub mod virtual_mode;
 
 pub use config::Options;

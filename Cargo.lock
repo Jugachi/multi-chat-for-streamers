@@ -2383,7 +2383,7 @@ dependencies = [
 
 [[package]]
 name = "multi-chat"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "multichat-core",
  "serde_json",
@@ -2394,7 +2394,7 @@ dependencies = [
 
 [[package]]
 name = "multichat-core"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "anyhow",
  "axum",

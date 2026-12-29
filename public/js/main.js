@@ -12,6 +12,16 @@ const bgSelect = document.getElementById('bg-select');
 const themeLink = document.getElementById('theme-link');
 const scrollBtn = document.getElementById('scroll-btn');
 const mentionSelect = document.getElementById('mention-select');
+const badgesSelect = document.getElementById('badges-select');
+const traySelect = document.getElementById('tray-select');
+const updateBanner = document.getElementById('update-banner');
+const updateBannerText = document.getElementById('update-banner-text');
+const updateBannerLink = document.getElementById('update-banner-link');
+const updateBannerClose = document.getElementById('update-banner-close');
+const settingsUpdate = document.getElementById('settings-update');
+const settingsUpdateText = document.getElementById('settings-update-text');
+const settingsUpdateLink = document.getElementById('settings-update-link');
+const appVersionEl = document.getElementById('app-version');
 const urlParams = new URLSearchParams(window.location.search);
 const overrideMode = urlParams.get('mode');
 const overrideBg = urlParams.get('bg');
@@ -21,8 +31,10 @@ const posSelect = document.getElementById('pos-select');
 // Desktop app window (loaded with ?app=1): open the theme editor in the same
 // window instead of a new one; the editor has a "Back to chat" link.
 if (urlParams.has('app')) sessionStorage.setItem('desktopApp', '1');
-if (sessionStorage.getItem('desktopApp')) {
-    document.querySelectorAll('.editor-link').forEach(a => a.removeAttribute('target'));
+const isDesktopApp = !!sessionStorage.getItem('desktopApp');
+if (isDesktopApp) {
+    document.body.classList.add('desktop-app');
+    document.querySelectorAll('.editor-link, #update-banner-link, #settings-update-link').forEach(a => a.removeAttribute('target'));
 }
 
 // Setup Elements
@@ -42,6 +54,38 @@ let currentMode = 'widget';
 let isUserScrolledUp = false;
 let streamerName = "";
 let highlightMentions = true;
+let availableUpdate = null;
+
+function renderUpdateNotice() {
+    if (!availableUpdate) return;
+    const { latest, url } = availableUpdate;
+    if (settingsUpdate && settingsUpdateText && settingsUpdateLink) {
+        settingsUpdateText.textContent = `Update available: v${latest}`;
+        settingsUpdateLink.href = url;
+        settingsUpdate.hidden = false;
+    }
+    const dismissed = localStorage.getItem('dismissedUpdateVersion');
+    // Never show floating update banners in OBS widget mode.
+    const canShowBanner = (currentMode !== 'widget' || isDesktopApp) && dismissed !== latest;
+    if (updateBanner && updateBannerText && updateBannerLink) {
+        updateBannerText.textContent = `Multi-Chat v${latest} is available`;
+        updateBannerLink.href = url;
+        updateBanner.hidden = !canShowBanner;
+    }
+}
+
+if (updateBannerClose) {
+    updateBannerClose.addEventListener('click', () => {
+        if (availableUpdate) localStorage.setItem('dismissedUpdateVersion', availableUpdate.latest);
+        updateBanner.hidden = true;
+    });
+}
+
+socket.on('updateAvailable', (info) => {
+    if (!info || !info.latest || !info.url) return;
+    availableUpdate = info;
+    renderUpdateNotice();
+});
 
 // --- Collapsible settings sections ---
 // Remembers which sections are open per browser (falls back to the HTML defaults).
@@ -218,8 +262,11 @@ socket.on('loadConfig', (config) => {
 
     // Apply Mode Settings
     document.body.className = `mode-${currentMode}`;
+    if (isDesktopApp) document.body.classList.add('desktop-app');
     modeSelect.value = currentMode;
     if (currentMode === 'widget') scrollBtn.style.display = 'none';
+    if (appVersionEl && config.version) appVersionEl.textContent = `· v${config.version}`;
+    renderUpdateNotice();
 
     // Apply Theme Settings
     applyTheme(overrideTheme || config.theme);
@@ -228,6 +275,14 @@ socket.on('loadConfig', (config) => {
     const activeBg = overrideBg || config.background;
     document.body.style.background = activeBg === 'dark' ? '#0e0e10' : 'transparent';
     bgSelect.value = activeBg;
+
+    // Apply Badges Settings
+    const showBadges = config.badges !== false;
+    document.body.classList.toggle('hide-badges', !showBadges);
+    if (badgesSelect) badgesSelect.value = showBadges.toString();
+
+    // Apply Minimize-to-Tray Settings (desktop app)
+    if (traySelect) traySelect.value = (config.minimizeToTray === true).toString();
 
     // Apply Mentions Settings
     streamerName = config.streamerName || "";
@@ -256,6 +311,8 @@ modeSelect.addEventListener('change', (e) => socket.emit('updateConfig', { mode:
 themeSelect.addEventListener('change', (e) => socket.emit('updateConfig', { theme: e.target.value }));
 bgSelect.addEventListener('change', (e) => socket.emit('updateConfig', { background: e.target.value }));
 mentionSelect.addEventListener('change', (e) => socket.emit('updateConfig', { mentions: e.target.value === 'true' }));
+if (badgesSelect) badgesSelect.addEventListener('change', (e) => socket.emit('updateConfig', { badges: e.target.value === 'true' }));
+if (traySelect) traySelect.addEventListener('change', (e) => socket.emit('updateConfig', { minimizeToTray: e.target.value === 'true' }));
 
 // Detect manual scrolling up
 chatbox.addEventListener('scroll', () => {

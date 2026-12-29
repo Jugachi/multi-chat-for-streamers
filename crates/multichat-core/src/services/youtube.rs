@@ -5,7 +5,7 @@
 use super::Ctx;
 use crate::emotes::Emotes;
 use crate::html::escape;
-use crate::hub::{Activity, ChatMessage, ConnState};
+use crate::hub::{Activity, Badge, ChatMessage, ConnState};
 use crate::platform::Platform;
 use regex::Regex;
 use serde_json::{json, Value};
@@ -172,7 +172,41 @@ fn chat(ctx: &Ctx, renderer: &Value, message: &Value) {
     if html.is_empty() {
         return;
     }
-    ctx.hub.chat(ChatMessage { platform: P.name(), author: escape(&author(renderer)), message: html, color: P.brand_color().into() });
+    ctx.hub.chat(ChatMessage {
+        platform: P.name(),
+        author: escape(&author(renderer)),
+        message: html,
+        color: P.brand_color().into(),
+        badges: parse_badges(renderer),
+    });
+}
+
+pub fn parse_badges(renderer: &Value) -> Vec<Badge> {
+    let mut out = Vec::new();
+    for entry in renderer["authorBadges"].as_array().into_iter().flatten() {
+        let b = &entry["liveChatAuthorBadgeRenderer"];
+        let tooltip = b["tooltip"].as_str().unwrap_or("").to_string();
+        if let Some(url) = b["customThumbnail"]["thumbnails"][0]["url"].as_str() {
+            out.push(Badge {
+                kind: "member".into(),
+                title: if tooltip.is_empty() { "Member".into() } else { tooltip },
+                image: Some(url.to_string()),
+            });
+            continue;
+        }
+        let (kind, default_title) = match b["icon"]["iconType"].as_str().unwrap_or("") {
+            "OWNER" => ("broadcaster", "Channel Owner"),
+            "MODERATOR" => ("moderator", "Moderator"),
+            "VERIFIED" => ("verified", "Verified"),
+            _ => continue,
+        };
+        out.push(Badge {
+            kind: kind.into(),
+            title: if tooltip.is_empty() { default_title.into() } else { tooltip },
+            image: None,
+        });
+    }
+    out
 }
 
 fn activity(ctx: &Ctx, kind: &'static str, text: String) {
@@ -230,5 +264,20 @@ mod tests {
             runs_to_html(&r["message"], &Emotes::default()),
             r#"hi &lt;3 <img src="https://yt/e.png" class="emote" alt=":wave:">"#
         );
+    }
+
+    #[test]
+    fn parses_youtube_badges() {
+        let r = json!({
+            "authorBadges": [
+                { "liveChatAuthorBadgeRenderer": { "icon": { "iconType": "MODERATOR" }, "tooltip": "Moderator" } },
+                { "liveChatAuthorBadgeRenderer": { "customThumbnail": { "thumbnails": [{ "url": "https://yt/badge.png" }] }, "tooltip": "Member (6 months)" } }
+            ]
+        });
+        let badges = parse_badges(&r);
+        assert_eq!(badges.len(), 2);
+        assert_eq!(badges[0].kind, "moderator");
+        assert_eq!(badges[1].kind, "member");
+        assert_eq!(badges[1].image.as_deref(), Some("https://yt/badge.png"));
     }
 }
