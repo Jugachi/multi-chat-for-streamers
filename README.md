@@ -1,16 +1,19 @@
 # Multi-Chat Stream Widget
 
-Twitch, YouTube, Kick and TikTok chat in one feed, for OBS and your desktop.
+Twitch, YouTube, Kick and TikTok chat in one feed, for OBS and your desktop. **No login needed:** just enter your channels.
 
 **[Download the latest release](../../releases/latest)** for Windows, macOS or Linux.
 
-![Slideshow: Streamer Mode, themes, MMO chat window, settings and theme editor](docs/screenshots/showcase.webp)
+https://github.com/user-attachments/assets/dc4c4c92-e2c4-4d6f-b236-5436336b3fd8
 
 ## Features
+* No login, no connected accounts and no bot account, because it only reads public chat
 * One chronological feed for Twitch, YouTube, Kick and TikTok
 * Twitch, Kick, YouTube, 7TV, BTTV and FFZ emotes
+* Viewer badges for mods, VIPs, subs and members on Twitch, YouTube and Kick
 * **Widget**, **Chat** and **Streamer** mode (chat plus subs, gifts, raids, Super Chats)
 * 9 themes, a theme editor with live preview, and custom CSS with hot reload
+* Minimize to tray and update notifications
 * Mention highlighting, auto-reconnect, and a virtual mode with simulated chat
 
 ## Screenshots
@@ -50,6 +53,8 @@ Twitch, YouTube, Kick and TikTok chat in one feed, for OBS and your desktop.
 * **Linux:** `.AppImage` (`chmod +x`, then run) or `.deb`.
 
 On first start, enter your channels. Press `T` anytime to change channels, theme or mode.
+
+To keep the chat running with the window closed, set *Settings → Display → Minimize to Tray* to *Enabled*. Quit from the tray icon.
 
 ## OBS
 Add a **Browser Source** with the URL `http://localhost:41414`.
